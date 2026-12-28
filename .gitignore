@@ -37,6 +37,8 @@ snap
 
 *.pem
 /*.yaml
+# 例外：发布配置必须入库，否则 CI 里 goreleaser 找不到配置文件
+!/.goreleaser.yaml
 *.txt
 dist/
 
