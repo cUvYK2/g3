@@ -1,0 +1,66 @@
+name: build
+
+# 每次推送到主分支（或手动触发）时自动编译全平台二进制，
+# 并把产物上传为 Actions Artifact，可直接在页面上下载。
+# 打 v* 标签时由 release.yml 负责生成 GitHub Release。
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # goreleaser 需要完整历史来推导版本号
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          # 直接读取 go.mod 里的 go 版本，避免与本地/镜像版本不一致
+          go-version-file: go.mod
+          cache: true
+
+      # 先做一次整体编译检查，出错时能给出比 goreleaser 更直观的日志
+      - name: Compile check
+        run: go build ./...
+
+      - name: Build binaries (goreleaser snapshot)
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          # snapshot 模式不创建 Release、不推送任何东西，只产出 dist/ 下的产物
+          args: release --snapshot --clean --skip=publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-snapshot-${{ github.sha }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.deb
+            dist/*.rpm
+            dist/checksums.txt
+          if-no-files-found: error
+          retention-days: 15
