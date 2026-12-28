@@ -52,13 +52,90 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload artifacts
+      # 按平台拆分上传，方便只下载需要的那个包，不必拉 500MB 整包。
+      # 文件名形如 gost_<version>_linux_amd64.tar.gz，故用 *_linux_amd64* 这类通配匹配。
+      - name: Upload linux amd64
         uses: actions/upload-artifact@v4
         with:
-          name: gost-snapshot-${{ github.sha }}
+          name: gost-linux-amd64-${{ github.sha }}
+          path: dist/*_linux_amd64*.tar.gz
+          if-no-files-found: error
+          retention-days: 15
+
+      - name: Upload linux arm64
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-linux-arm64-${{ github.sha }}
+          path: dist/*_linux_arm64*.tar.gz
+          if-no-files-found: error
+          retention-days: 15
+
+      - name: Upload linux arm (v5/v6/v7)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-linux-arm-${{ github.sha }}
+          path: dist/*_linux_armv*.tar.gz
+          if-no-files-found: error
+          retention-days: 15
+
+      - name: Upload linux 386
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-linux-386-${{ github.sha }}
+          path: dist/*_linux_386*.tar.gz
+          if-no-files-found: error
+          retention-days: 15
+
+      - name: Upload linux mips family
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-linux-mips-${{ github.sha }}
+          path: dist/*_linux_mips*.tar.gz
+          if-no-files-found: error
+          retention-days: 15
+
+      - name: Upload linux others (s390x/riscv64/loong64)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-linux-other-${{ github.sha }}
           path: |
-            dist/*.tar.gz
-            dist/*.zip
+            dist/*_linux_s390x*.tar.gz
+            dist/*_linux_riscv64*.tar.gz
+            dist/*_linux_loong64*.tar.gz
+          if-no-files-found: error
+          retention-days: 15
+
+      - name: Upload darwin
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-darwin-${{ github.sha }}
+          path: dist/*_darwin_*.tar.gz
+          if-no-files-found: error
+          retention-days: 15
+
+      - name: Upload windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-windows-${{ github.sha }}
+          path: dist/*_windows_*.zip
+          if-no-files-found: error
+          retention-days: 15
+
+      - name: Upload freebsd and android
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-freebsd-android-${{ github.sha }}
+          path: |
+            dist/*_freebsd_*.tar.gz
+            dist/*_android_*.tar.gz
+          if-no-files-found: error
+          retention-days: 15
+
+      - name: Upload deb/rpm/checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: gost-packages-${{ github.sha }}
+          path: |
             dist/*.deb
             dist/*.rpm
             dist/checksums.txt
