@@ -4,12 +4,12 @@
 name: docker
 
 on:
-  push:
-    branches:
-    - main
-    - master
-    tags:
-    - 'v*'
+  # 镜像构建默认不自动触发（本项目只需要 goreleaser 产出的二进制）。
+  # 需要镜像时在 Actions 页面手动 Run workflow，或自行恢复下面的 push 触发：
+  # push:
+  #   branches: [main, master]
+  #   tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
